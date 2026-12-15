@@ -63,7 +63,7 @@ tflint
 |stegra_no_this_resource_name|Forbids resource name `this`|ERROR|✔|Rename to `main` + update expression refs|
 |stegra_empty_block_one_line|Enforces single-line `{}` for empty blocks|ERROR|✔|Collapse to `{}`|
 |stegra_no_blank_lines_in_required_providers|Disallows blank lines anywhere in required_providers|ERROR|✔|Remove blank lines|
-|stegra_consistent_required_provider_style|Flags inline provider declarations when the same block has multiline declarations|ERROR|Opt-in|N/A|
+|stegra_consistent_required_provider_style|Requires every required_providers declaration to be a multiline object|ERROR|Opt-in|N/A|
 |stegra_provider_version_ownership|Keeps module providers versionless and requires exact transitive versions in roots|ERROR|Configurable|N/A|
 
 ## Auto-fix Examples
