@@ -24,6 +24,7 @@ func main() {
 				rules.NewStegraNoThisResourceNameRule(),
 				rules.NewStegraEmptyBlockOneLineRule(),
 				rules.NewStegraNoBlankLinesInRequiredProvidersRule(),
+				rules.NewStegraConsistentRequiredProviderStyleRule(),
 				rules.NewStegraProviderVersionOwnershipRule(),
 			},
 		},
