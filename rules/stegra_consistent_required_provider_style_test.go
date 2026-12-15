@@ -9,7 +9,7 @@ import (
 
 func TestStegraConsistentRequiredProviderStyle(t *testing.T) {
 	rule := NewStegraConsistentRequiredProviderStyleRule()
-	const message = "use a multiline declaration to match the other entries in required_providers"
+	const message = "use a multiline object for each required_providers declaration"
 	for _, tc := range []struct {
 		name   string
 		file   string
@@ -34,7 +34,7 @@ func TestStegraConsistentRequiredProviderStyle(t *testing.T) {
 			}},
 		},
 		{
-			name: "all inline",
+			name: "all inline flags every declaration",
 			file: "providers.tf",
 			config: `terraform {
   required_providers {
@@ -42,7 +42,42 @@ func TestStegraConsistentRequiredProviderStyle(t *testing.T) {
     aws    = { source = "hashicorp/aws", version = "6.62.0" }
   }
 }`,
-			issues: helper.Issues{},
+			issues: helper.Issues{
+				{
+					Rule: rule, Message: message,
+					Range: hcl.Range{Filename: "providers.tf", Start: hcl.Pos{Line: 3, Column: 5}, End: hcl.Pos{Line: 3, Column: 11}},
+				},
+				{
+					Rule: rule, Message: message,
+					Range: hcl.Range{Filename: "providers.tf", Start: hcl.Pos{Line: 4, Column: 5}, End: hcl.Pos{Line: 4, Column: 8}},
+				},
+			},
+		},
+		{
+			name: "single inline declaration is rejected",
+			file: "providers.tf",
+			config: `terraform {
+  required_providers {
+    aws = { source = "hashicorp/aws" }
+  }
+}`,
+			issues: helper.Issues{{
+				Rule: rule, Message: message,
+				Range: hcl.Range{Filename: "providers.tf", Start: hcl.Pos{Line: 3, Column: 5}, End: hcl.Pos{Line: 3, Column: 8}},
+			}},
+		},
+		{
+			name: "legacy string constraints are not multiline objects",
+			file: "providers.tf",
+			config: `terraform {
+  required_providers {
+    aws = "6.62.0"
+  }
+}`,
+			issues: helper.Issues{{
+				Rule: rule, Message: message,
+				Range: hcl.Range{Filename: "providers.tf", Start: hcl.Pos{Line: 3, Column: 5}, End: hcl.Pos{Line: 3, Column: 8}},
+			}},
 		},
 		{
 			name: "all multiline with an unrelated inline object",

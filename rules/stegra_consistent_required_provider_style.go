@@ -5,7 +5,7 @@ import (
 	"github.com/terraform-linters/tflint-plugin-sdk/tflint"
 )
 
-// StegraConsistentRequiredProviderStyleRule flags inline declarations in a mixed required_providers block.
+// StegraConsistentRequiredProviderStyleRule requires multiline object declarations in required_providers.
 type StegraConsistentRequiredProviderStyleRule struct{ tflint.DefaultRule }
 
 func NewStegraConsistentRequiredProviderStyleRule() *StegraConsistentRequiredProviderStyleRule {
@@ -43,24 +43,13 @@ func (r *StegraConsistentRequiredProviderStyleRule) Check(runner tflint.Runner) 
 				if block.Type != "required_providers" {
 					continue
 				}
-				var inline []*hclsyntax.Attribute
-				multiline := false
 				for _, attr := range block.Body.Attributes {
 					object, ok := attr.Expr.(*hclsyntax.ObjectConsExpr)
-					if !ok {
+					if ok && object.OpenRange.Start.Line != object.Range().End.Line {
 						continue
 					}
-					if object.OpenRange.Start.Line == object.Range().End.Line {
-						inline = append(inline, attr)
-					} else {
-						multiline = true
-					}
-				}
-				if multiline {
-					for _, attr := range inline {
-						if err := runner.EmitIssue(r, "use a multiline declaration to match the other entries in required_providers", attr.NameRange); err != nil {
-							return err
-						}
+					if err := runner.EmitIssue(r, "use a multiline object for each required_providers declaration", attr.NameRange); err != nil {
+						return err
 					}
 				}
 			}
